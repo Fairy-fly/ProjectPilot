@@ -17,10 +17,11 @@ const statusIcons: Record<ChecklistItemType["status"], React.ComponentType<{ cla
 
 interface ChecklistItemViewProps {
   item: ChecklistItemType
+  onToggleStatus?: (id: string) => void
   className?: string
 }
 
-export function ChecklistItemView({ item, className }: ChecklistItemViewProps) {
+export function ChecklistItemView({ item, onToggleStatus, className }: ChecklistItemViewProps) {
   const [expanded, setExpanded] = useState(false)
   const StatusIcon = statusIcons[item.status]
 
@@ -33,11 +34,16 @@ export function ChecklistItemView({ item, className }: ChecklistItemViewProps) {
         className
       )}
     >
-      <button
-        onClick={() => item.note && setExpanded(!expanded)}
-        className="flex w-full items-start gap-3 text-left"
-      >
-        <StatusIcon className="mt-0.5 shrink-0" />
+      <div className="flex w-full items-start gap-3">
+        {/* Toggle status button */}
+        <button
+          onClick={() => onToggleStatus?.(item.id)}
+          className="shrink-0 mt-0.5 hover:scale-110 transition-transform cursor-pointer"
+          title="切换状态"
+        >
+          <StatusIcon />
+        </button>
+        {/* Content area */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span
@@ -49,7 +55,6 @@ export function ChecklistItemView({ item, className }: ChecklistItemViewProps) {
             >
               {item.title}
             </span>
-            {/* Risk indicator */}
             {item.risk !== "low" && (
               <span
                 className={cn(
@@ -72,12 +77,16 @@ export function ChecklistItemView({ item, className }: ChecklistItemViewProps) {
             </p>
           )}
         </div>
+        {/* Expand chevron */}
         {item.note && (
-          <span className="shrink-0 text-muted-foreground/40 mt-0.5">
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="shrink-0 text-muted-foreground/40 mt-0.5 hover:text-muted-foreground cursor-pointer"
+          >
             {expanded ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
-          </span>
+          </button>
         )}
-      </button>
+      </div>
     </div>
   )
 }
@@ -88,10 +97,11 @@ interface ChecklistGroupViewProps {
   type: ChecklistGroupType
   label: string
   items: ChecklistItemType[]
+  onToggleStatus?: (id: string) => void
   className?: string
 }
 
-export function ChecklistGroupView({ label, items, className }: ChecklistGroupViewProps) {
+export function ChecklistGroupView({ label, items, onToggleStatus, className }: ChecklistGroupViewProps) {
   const passedCount = items.filter((i) => i.status === "passed").length
   const totalCount = items.length
   const progress = totalCount > 0 ? Math.round((passedCount / totalCount) * 100) : 0
@@ -127,7 +137,7 @@ export function ChecklistGroupView({ label, items, className }: ChecklistGroupVi
       {/* Items */}
       <div className="flex flex-col gap-2">
         {items.map((item) => (
-          <ChecklistItemView key={item.id} item={item} />
+          <ChecklistItemView key={item.id} item={item} onToggleStatus={onToggleStatus} />
         ))}
       </div>
     </div>

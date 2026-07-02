@@ -34,7 +34,7 @@ export function StaggerContainer({ children, className, delay = 0 }: StaggerCont
     <motion.div
       className={className}
       variants={containerVariants}
-      initial="hidden"
+      initial={false}
       animate="visible"
       transition={{ delayChildren: delay }}
     >
